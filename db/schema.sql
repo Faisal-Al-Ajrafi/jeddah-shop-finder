@@ -63,3 +63,5 @@ CREATE INDEX hexes_sx     ON hexes (geom)     INDEXTYPE IS MDSYS.SPATIAL_INDEX_V
 CREATE INDEX pois_sx      ON pois (geom)      INDEXTYPE IS MDSYS.SPATIAL_INDEX_V2 PARAMETERS ('layer_gtype=POINT');
 CREATE INDEX roads_sx     ON roads (geom)     INDEXTYPE IS MDSYS.SPATIAL_INDEX_V2 PARAMETERS ('layer_gtype=LINE');
 CREATE INDEX districts_sx ON districts (geom) INDEXTYPE IS MDSYS.SPATIAL_INDEX_V2;
+
+EXIT;
