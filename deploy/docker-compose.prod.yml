@@ -10,7 +10,7 @@ services:
       - oracle-data:/opt/oracle/oradata
       - ../db:/opt/shopfinder/db:ro
     healthcheck:
-      test: ["CMD-SHELL", "echo 'SELECT 1 FROM dual;' | sqlplus -s system/$${ORACLE_PWD}@localhost:1521/FREEPDB1 | grep -q 1"]
+      test: ["CMD-SHELL", "echo \"SELECT 'DB_'||'READY' FROM dual;\" | sqlplus -s system/$${ORACLE_PWD}@localhost:1521/FREEPDB1 | grep -q DB_READY"]
       interval: 30s
       timeout: 10s
       retries: 30
