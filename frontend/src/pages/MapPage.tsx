@@ -32,6 +32,11 @@ const errorText = (e: unknown) =>
 const num = (n: number) => n.toLocaleString("en-US");
 const competitorsText = (n: number) => (n === 0 ? "لا منافسين" : n === 1 ? "منافس واحد" : n === 2 ? "منافسان" : `${n} منافسين`);
 
+/** ArcGIS needs WebGL2. Some phones turn it off (e.g. iPhone Lockdown Mode, old iOS). */
+const HAS_WEBGL2 = (() => {
+  try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; }
+})();
+
 const districtLabel = (d: DistrictFeature | null) => (d ? d.properties.nameAr ?? d.properties.nameEn ?? "" : "");
 
 export default function MapPage() {
@@ -80,7 +85,7 @@ export default function MapPage() {
 
   // ---- Create the map once ----
   useEffect(() => {
-    if (!mapDiv.current) return;
+    if (!mapDiv.current || !HAS_WEBGL2) return;
     const districtLayer = new GraphicsLayer({ id: "districts", title: "الأحياء" });
     const hexLayer = createHexLayer();
     const map = new ArcMap({
@@ -256,6 +261,13 @@ export default function MapPage() {
       </Paper>
 
       <Box className="map-container" sx={{ flexGrow: 1, position: "relative", order: { xs: 1, md: 2 }, minHeight: 0 }}>
+        {!HAS_WEBGL2 && (
+          <Alert severity="warning" sx={{ position: "absolute", inset: 8, zIndex: 2, alignItems: "center" }}>
+            متصفحك لا يدعم عرض الخريطة (WebGL2). القائمة والتقييم يعملان، ويمكنك فتح أي موقع في خرائط Google
+            من تفاصيله. على iPhone: حدّث iOS إلى 15 أو أحدث، وأوقف "وضع القفل" (Lockdown Mode) إن كان مفعّلاً،
+            أو جرّب من الكمبيوتر.
+          </Alert>
+        )}
         {/* MapView owns this div's children, so React must not render anything inside it */}
         <div ref={mapDiv} style={{ position: "absolute", inset: 0 }} />
         {(districts.isLoading || categories.isLoading) && (

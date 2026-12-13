@@ -1,0 +1,44 @@
+# Production stack for one server.  Run from the repo root:
+#   docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env up -d --build
+services:
+  oracle:
+    image: container-registry.oracle.com/database/free:latest
+    restart: unless-stopped
+    environment:
+      ORACLE_PWD: ${ORACLE_PWD}
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+      - ../db:/opt/shopfinder/db:ro
+    healthcheck:
+      test: ["CMD-SHELL", "echo 'SELECT 1 FROM dual;' | sqlplus -s system/$${ORACLE_PWD}@localhost:1521/FREEPDB1 | grep -q 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 30
+      start_period: 180s
+
+  api:
+    build: { context: .., dockerfile: deploy/api.Dockerfile }
+    restart: unless-stopped
+    environment:
+      ConnectionStrings__Oracle: "User Id=shopfinder;Password=${APP_DB_PWD};Data Source=oracle:1521/FREEPDB1"
+    depends_on:
+      oracle: { condition: service_healthy }
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/web.Dockerfile
+      args: { VITE_ARCGIS_API_KEY: "${VITE_ARCGIS_API_KEY}" }
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on: [api]
+
+volumes:
+  oracle-data:
+  caddy-data:
+  caddy-config:

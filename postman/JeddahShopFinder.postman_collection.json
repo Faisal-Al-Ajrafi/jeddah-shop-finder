@@ -1,0 +1,87 @@
+{
+  "info": {
+    "name": "Jeddah Shop Finder API",
+    "description": "اختبار واجهة الـ API. غيّر المتغير baseUrl إلى http://localhost:5080 (محلي) أو رابط trycloudflare / الخادم.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5080" },
+    { "key": "districtId", "value": "7068" },
+    { "key": "category", "value": "cafe" }
+  ],
+  "item": [
+    {
+      "name": "Health — حالة الخادم وقاعدة البيانات",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/health" },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "pm.test('status ok', () => pm.expect(pm.response.json().status).to.eql('ok'));"
+      ] } }]
+    },
+    {
+      "name": "Categories — أنواع النشاط",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/categories" },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "pm.test('6 categories', () => pm.expect(pm.response.json().length).to.eql(6));"
+      ] } }]
+    },
+    {
+      "name": "Districts — الأحياء (GeoJSON)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/districts" },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "const fc = pm.response.json();",
+        "pm.test('has districts', () => pm.expect(fc.features.length).to.be.above(100));",
+        "const rawdah = fc.features.find(f => f.properties.nameAr === 'الروضة');",
+        "if (rawdah) pm.collectionVariables.set('districtId', rawdah.properties.id);"
+      ] } }]
+    },
+    {
+      "name": "Score — التقييم بالأوزان الافتراضية",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/score?district={{districtId}}&category={{category}}",
+          "host": ["{{baseUrl}}"], "path": ["api", "score"],
+          "query": [ { "key": "district", "value": "{{districtId}}" }, { "key": "category", "value": "{{category}}" } ]
+        }
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "const j = pm.response.json();",
+        "pm.test('top 5', () => pm.expect(j.top5.length).to.be.at.most(5));",
+        "pm.test('ranked', () => pm.expect(j.top5[0].rank).to.eql(1));",
+        "pm.test('fast (< 2 s)', () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+      ] } }]
+    },
+    {
+      "name": "Score — أوزان مخصّصة (المنافسة أهم)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/score?district={{districtId}}&category=pharmacy&wDemand=30&wCompetition=60&wAccess=10",
+          "host": ["{{baseUrl}}"], "path": ["api", "score"],
+          "query": [
+            { "key": "district", "value": "{{districtId}}" }, { "key": "category", "value": "pharmacy" },
+            { "key": "wDemand", "value": "30" }, { "key": "wCompetition", "value": "60" }, { "key": "wAccess", "value": "10" }
+          ]
+        }
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "pm.test('weights applied', () => pm.expect(pm.response.json().weights.competition).to.be.closeTo(0.6, 0.01));"
+      ] } }]
+    },
+    {
+      "name": "Score — نوع نشاط غير صحيح (يجب 400)",
+      "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/score?district={{districtId}}&category=xyz", "host": ["{{baseUrl}}"], "path": ["api", "score"], "query": [ { "key": "district", "value": "{{districtId}}" }, { "key": "category", "value": "xyz" } ] } },
+      "event": [{ "listen": "test", "script": { "exec": [ "pm.test('400 Bad Request', () => pm.response.to.have.status(400));" ] } }]
+    },
+    {
+      "name": "Score — حي غير موجود (يجب 404)",
+      "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/score?district=999999&category=cafe", "host": ["{{baseUrl}}"], "path": ["api", "score"], "query": [ { "key": "district", "value": "999999" }, { "key": "category", "value": "cafe" } ] } },
+      "event": [{ "listen": "test", "script": { "exec": [ "pm.test('404 Not Found', () => pm.response.to.have.status(404));" ] } }]
+    }
+  ]
+}
