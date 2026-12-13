@@ -1,0 +1,12 @@
+.print-only { display: none; }
+
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  body { background: #fff; }
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
+  .app-root { display: block !important; height: auto !important; }
+  .side-panel { width: 100% !important; max-width: none !important; box-shadow: none !important; overflow: visible !important; height: auto !important; }
+  .map-container { display: none !important; }        /* WebGL canvas doesn't print; a screenshot is shown instead */
+  .map-snapshot { width: 100%; max-height: 120mm; object-fit: contain; border: 1px solid #ccc; margin-bottom: 6mm; }
+}

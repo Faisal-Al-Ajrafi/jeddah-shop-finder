@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="ShopFinder.Core/ShopFinder.Core.csproj" />
+  <Project Path="ShopFinder.Import/ShopFinder.Import.csproj" />
+  <Project Path="ShopFinder.Api/ShopFinder.Api.csproj" />
+  <Project Path="ShopFinder.Tests/ShopFinder.Tests.csproj" />
+</Solution>

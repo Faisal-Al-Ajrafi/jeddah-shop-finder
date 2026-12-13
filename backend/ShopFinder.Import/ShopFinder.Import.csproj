@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Oracle.ManagedDataAccess.Core" Version="23.*" />
+    <PackageReference Include="NetTopologySuite.IO.GeoJSON4STJ" Version="4.*" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ShopFinder.Core\ShopFinder.Core.csproj" />
+  </ItemGroup>
+</Project>

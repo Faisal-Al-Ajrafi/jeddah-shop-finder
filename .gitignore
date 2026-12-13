@@ -1,0 +1,17 @@
+.env
+data/raw/
+data/out/
+bin/
+obj/
+node_modules/
+dist/
+frontend/.env.local
+frontend/test-results/
+frontend/playwright-report/
+*.user
+.vs/
+*.tsbuildinfo
+**/.env.local
+*.bak
+frontend/pw.local.config.ts
+env.local

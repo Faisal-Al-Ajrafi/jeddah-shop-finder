@@ -1,0 +1,9 @@
+@api = http://localhost:5080
+
+GET {{api}}/api/health
+###
+GET {{api}}/api/categories
+###
+GET {{api}}/api/districts
+###
+GET {{api}}/api/score?district=1&category=pharmacy
